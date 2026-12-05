@@ -1,4 +1,4 @@
-name: Aurora VPN (Android)
+name: Aurora (Android)
 
 # 构建流程:
 # 1. runner 上构建 sing-box libbox.aar (gomobile + NDK)
@@ -10,7 +10,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'aurora-vpn/**'
+      - 'aurora/**'
       - '.github/workflows/aurora-android.yml'
     tags:
       - 'v*'
@@ -49,7 +49,7 @@ jobs:
           export PATH="$(go env GOPATH)/bin:$PATH"
           gomobile init
           git clone --depth 1 --branch v1.14.2 https://github.com/SagerNet/sing-box.git /tmp/sing-box
-          mkdir -p "$GITHUB_WORKSPACE/aurora-vpn/app/libs"
+          mkdir -p "$GITHUB_WORKSPACE/aurora/app/libs"
           cd /tmp/sing-box
           go get golang.org/x/mobile/cmd/gobind
           gomobile bind -v \
@@ -58,12 +58,12 @@ jobs:
             -target android/arm64,android/arm \
             -tags "with_gvisor,with_quic,with_wireguard,with_utls,with_clash_api,badlinkname,tfogo_checklinkname0,with_tailscale,ts_omit_logtail,ts_omit_ssh,ts_omit_drive,ts_omit_taildrop,ts_omit_webclient,ts_omit_doctor,ts_omit_capture,ts_omit_kube,ts_omit_aws,ts_omit_synology,ts_omit_bird" \
             -ldflags "-X github.com/sagernet/sing-box/constant.Version=1.14.2 -X runtime.godebugDefault=multipathtcp=0,tlssha1=1,tlsunsafeekm=1 -s -w -buildid= -checklinkname=0" \
-            -o "$GITHUB_WORKSPACE/aurora-vpn/app/libs/libbox.aar" \
+            -o "$GITHUB_WORKSPACE/aurora/app/libs/libbox.aar" \
             github.com/sagernet/sing-box/experimental/libbox
-          ls -lh "$GITHUB_WORKSPACE/aurora-vpn/app/libs/libbox.aar"
+          ls -lh "$GITHUB_WORKSPACE/aurora/app/libs/libbox.aar"
 
       - name: Assemble release APK
-        working-directory: aurora-vpn
+        working-directory: aurora
         run: |
           chmod +x gradlew
           ./gradlew :app:assembleRelease --no-daemon
@@ -72,7 +72,7 @@ jobs:
         id: apk
         run: |
           set -euo pipefail
-          APK=$(find aurora-vpn/app/build/outputs/apk/release -name '*.apk' | head -n 1)
+          APK=$(find aurora/app/build/outputs/apk/release -name '*.apk' | head -n 1)
           echo "path=$APK" >> "$GITHUB_OUTPUT"
           echo "name=$(basename "$APK")" >> "$GITHUB_OUTPUT"
           ls -lh "$APK"
